@@ -1,0 +1,11 @@
+.git
+.gitignore
+.gradle
+build/
+.env
+.vscode/
+.idea/
+*.md
+docker-compose.yml
+test-api.ps1
+test-api.sh

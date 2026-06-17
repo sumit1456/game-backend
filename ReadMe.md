@@ -7,7 +7,7 @@ A RESTful backend service for managing players, progress, scores, leaderboards, 
 | Component | Version |
 |---|---|
 | Java | 21+ |
-| PostgreSQL | 17+ |
+| PostgreSQL | 17+ | db name - game_backend
 | Gradle | 8.14+ (wrapper included) |
 | Spring Boot | 3.5.15 |
 

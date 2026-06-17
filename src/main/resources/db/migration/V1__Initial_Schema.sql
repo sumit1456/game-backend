@@ -1,3 +1,6 @@
+-- Database: game_backend
+-- PostgreSQL | 17+
+
 CREATE TABLE players (
     id BIGSERIAL PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,

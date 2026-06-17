@@ -1,3 +1,6 @@
+-- Database: game_backend
+-- PostgreSQL | 17+
+
 -- Performance indexes for common query patterns
 
 -- Player lookups

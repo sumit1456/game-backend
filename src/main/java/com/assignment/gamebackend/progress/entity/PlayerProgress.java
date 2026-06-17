@@ -9,6 +9,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDateTime;
 
+/**
+ * Tracks a player's in-game progress — level, rank, currency, and rewards.
+ * Automatically created with default values when a player registers (via PlayerRegisteredEvent).
+ * One-to-one relationship with Player.
+ */
 @Entity
 @Table(name = "player_progress")
 @Getter

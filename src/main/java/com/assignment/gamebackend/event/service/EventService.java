@@ -12,44 +12,50 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Service for scheduling, updating, and querying active in-game events.
+ */
 @Service
 @RequiredArgsConstructor
 public class EventService {
 
     private final EventRepository eventRepository;
 
+    /** Schedules a new event. startTime must be before endTime. */
     @Transactional
     public EventResponse createEvent(CreateEventRequest request) {
         Event event = Event.builder()
                 .name(request.getName())
                 .startTime(request.getStartTime())
                 .endTime(request.getEndTime())
-                .rewardDescription(request.getRewardDescription())
+                .configuration(request.getConfiguration())
                 .build();
         Event saved = eventRepository.save(event);
         return mapToResponse(saved);
     }
 
-    @Transactional(readOnly = true)
-    public List<EventResponse> getAllEvents() {
-        return eventRepository.findAll().stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+    /** Updates an existing event's details. */
+    @Transactional
+    public EventResponse updateEvent(Long id, CreateEventRequest request) {
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with ID: " + id));
+
+        event.setName(request.getName());
+        event.setStartTime(request.getStartTime());
+        event.setEndTime(request.getEndTime());
+        event.setConfiguration(request.getConfiguration());
+
+        Event updated = eventRepository.save(event);
+        return mapToResponse(updated);
     }
 
+    /** Returns events where startTime <= now <= endTime. */
     @Transactional(readOnly = true)
     public List<EventResponse> getActiveEvents() {
         LocalDateTime now = LocalDateTime.now();
-        return eventRepository.findByStartTimeBeforeAndEndTimeAfter(now, now).stream()
+        return eventRepository.findActiveEvents(now).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public EventResponse getEventById(Long id) {
-        Event event = eventRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Event not found with ID: " + id));
-        return mapToResponse(event);
     }
 
     private EventResponse mapToResponse(Event event) {
@@ -58,7 +64,7 @@ public class EventService {
                 .name(event.getName())
                 .startTime(event.getStartTime())
                 .endTime(event.getEndTime())
-                .rewardDescription(event.getRewardDescription())
+                .configuration(event.getConfiguration())
                 .build();
     }
 }

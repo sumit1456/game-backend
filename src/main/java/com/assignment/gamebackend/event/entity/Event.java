@@ -6,8 +6,16 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
+import java.util.Map;
 
+/**
+ * Represents a scheduled in-game event (tournament, promotion, etc.).
+ * Events are active when current time falls between startTime and endTime.
+ * Stores flexible JSON configuration for rewards, eligibility, and event type.
+ */
 @Entity
 @Table(name = "events")
 @Getter
@@ -30,6 +38,7 @@ public class Event {
     @Column(name = "end_time", nullable = false)
     private LocalDateTime endTime;
 
-    @Column(name = "reward_description", columnDefinition = "TEXT")
-    private String rewardDescription;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "configuration", columnDefinition = "jsonb")
+    private Map<String, Object> configuration;
 }

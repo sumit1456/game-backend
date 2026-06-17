@@ -2,6 +2,7 @@ package com.assignment.gamebackend.leaderboard.service;
 
 import com.assignment.gamebackend.leaderboard.dto.LeaderboardResponse;
 import com.assignment.gamebackend.leaderboard.dto.LeaderboardResponse.LeaderboardEntry;
+import com.assignment.gamebackend.score.dto.HighScoreEntry;
 import com.assignment.gamebackend.score.repository.ScoreRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,28 +17,23 @@ public class LeaderboardService {
     private final ScoreRepository scoreRepository;
 
     @Transactional(readOnly = true)
-    public LeaderboardResponse getLeaderboard(Long gameId, String country) {
-        List<Object[]> rawResults;
+    public LeaderboardResponse getLeaderboard(Long gameId, int topX, String country) {
+        List<HighScoreEntry> rawResults;
         if (country == null || country.trim().isEmpty()) {
-            rawResults = scoreRepository.findHighScoresByGameId(gameId);
+            rawResults = scoreRepository.findHighScoresByGameId(gameId, topX);
         } else {
-            rawResults = scoreRepository.findHighScoresByGameIdAndCountry(gameId, country);
+            rawResults = scoreRepository.findHighScoresByGameIdAndCountry(gameId, country, topX);
         }
 
         List<LeaderboardEntry> entries = new ArrayList<>();
         int rank = 1;
-        for (Object[] row : rawResults) {
-            Long playerId = (Long) row[0];
-            String username = (String) row[1];
-            String playerCountry = (String) row[2];
-            Long score = (Long) row[3];
-
+        for (HighScoreEntry row : rawResults) {
             entries.add(LeaderboardEntry.builder()
                     .rank(rank++)
-                    .playerId(playerId)
-                    .username(username)
-                    .score(score)
-                    .country(playerCountry)
+                    .playerId(row.getPlayerId())
+                    .username(row.getUsername())
+                    .score(row.getMaxScore())
+                    .country(row.getCountry())
                     .build());
         }
 

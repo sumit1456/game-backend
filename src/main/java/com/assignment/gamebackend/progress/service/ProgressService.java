@@ -12,6 +12,10 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Service for managing player progress (level, rank, currency).
+ * Listens for PlayerRegisteredEvent to auto-create progress records.
+ */
 @Service
 @RequiredArgsConstructor
 public class ProgressService {
@@ -19,6 +23,7 @@ public class ProgressService {
     private final ProgressRepository progressRepository;
     private final PlayerRepository playerRepository;
 
+    /** Event listener — initializes progress with default values on player registration. */
     @EventListener
     @Transactional
     public void handlePlayerRegistered(Player player) {
@@ -34,6 +39,7 @@ public class ProgressService {
         progressRepository.save(progress);
     }
 
+    /** Fetches progress for a given player. */
     @Transactional(readOnly = true)
     public ProgressResponse getProgressByPlayerId(Long playerId) {
         PlayerProgress progress = progressRepository.findByPlayerId(playerId)
@@ -41,6 +47,7 @@ public class ProgressService {
         return mapToResponse(progress);
     }
 
+    /** Creates or updates progress. Race-condition safe via DB constraint + catch pattern. */
     @Transactional
     public ProgressResponse saveProgress(Long playerId, SaveProgressRequest request) {
         Player player = playerRepository.findById(playerId)

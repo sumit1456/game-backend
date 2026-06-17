@@ -9,6 +9,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDateTime;
 
+/**
+ * Records a single score submission by a player for a specific game.
+ * Append-only — scores are never updated, only inserted.
+ * Used by LeaderboardService to compute rankings via aggregation queries.
+ */
 @Entity
 @Table(name = "scores")
 @Getter

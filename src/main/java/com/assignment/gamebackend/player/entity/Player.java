@@ -8,6 +8,11 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDateTime;
 
+/**
+ * Represents a registered game player.
+ * Each player is uniquely identified by their device ID.
+ * Triggers automatic progress initialization on registration via ApplicationEvent.
+ */
 @Entity
 @Table(name = "players")
 @Getter

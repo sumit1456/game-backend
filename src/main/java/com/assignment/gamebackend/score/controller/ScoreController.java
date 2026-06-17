@@ -2,6 +2,7 @@ package com.assignment.gamebackend.score.controller;
 
 import com.assignment.gamebackend.common.response.ApiResponse;
 import com.assignment.gamebackend.score.dto.SubmitScoreRequest;
+import com.assignment.gamebackend.score.dto.SubmitScoreResponse;
 import com.assignment.gamebackend.score.service.ScoreService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,8 +24,8 @@ public class ScoreController {
 
     @PostMapping
     @Operation(summary = "Submit a score for a player")
-    public ResponseEntity<ApiResponse<Void>> submitScore(@Valid @RequestBody SubmitScoreRequest request) {
-        scoreService.submitScore(request);
-        return ResponseEntity.ok(ApiResponse.success(null, "Score submitted successfully"));
+    public ResponseEntity<ApiResponse<SubmitScoreResponse>> submitScore(@Valid @RequestBody SubmitScoreRequest request) {
+        SubmitScoreResponse response = scoreService.submitScore(request);
+        return ResponseEntity.ok(ApiResponse.success(response, "Score submitted successfully"));
     }
 }

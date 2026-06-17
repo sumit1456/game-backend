@@ -1,5 +1,6 @@
 package com.assignment.gamebackend.score.repository;
 
+import com.assignment.gamebackend.score.dto.HighScoreEntry;
 import com.assignment.gamebackend.score.entity.Score;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -10,17 +11,21 @@ import java.util.List;
 @Repository
 public interface ScoreRepository extends JpaRepository<Score, Long> {
 
-    @Query("SELECT s.player.id, s.player.username, s.player.country, MAX(s.score) as maxScore " +
-           "FROM Score s " +
-           "WHERE s.gameId = :gameId " +
-           "GROUP BY s.player.id, s.player.username, s.player.country " +
-           "ORDER BY maxScore DESC")
-    List<Object[]> findHighScoresByGameId(@Param("gameId") Long gameId);
+    @Query(value = "SELECT player_id AS playerId, username, country, MAX(score) AS maxScore " +
+           "FROM scores s " +
+           "JOIN players p ON s.player_id = p.id " +
+           "WHERE s.game_id = :gameId " +
+           "GROUP BY player_id, username, country " +
+           "ORDER BY maxScore DESC " +
+           "LIMIT :topX", nativeQuery = true)
+    List<HighScoreEntry> findHighScoresByGameId(@Param("gameId") Long gameId, @Param("topX") int topX);
 
-    @Query("SELECT s.player.id, s.player.username, s.player.country, MAX(s.score) as maxScore " +
-           "FROM Score s " +
-           "WHERE s.gameId = :gameId AND s.player.country = :country " +
-           "GROUP BY s.player.id, s.player.username, s.player.country " +
-           "ORDER BY maxScore DESC")
-    List<Object[]> findHighScoresByGameIdAndCountry(@Param("gameId") Long gameId, @Param("country") String country);
+    @Query(value = "SELECT player_id AS playerId, username, country, MAX(score) AS maxScore " +
+           "FROM scores s " +
+           "JOIN players p ON s.player_id = p.id " +
+           "WHERE s.game_id = :gameId AND p.country = :country " +
+           "GROUP BY player_id, username, country " +
+           "ORDER BY maxScore DESC " +
+           "LIMIT :topX", nativeQuery = true)
+    List<HighScoreEntry> findHighScoresByGameIdAndCountry(@Param("gameId") Long gameId, @Param("country") String country, @Param("topX") int topX);
 }

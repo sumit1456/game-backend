@@ -13,6 +13,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Service for player registration, lookup, and profile updates.
+ * Publishes PlayerRegisteredEvent on registration to trigger progress initialization.
+ */
 @Service
 @RequiredArgsConstructor
 public class PlayerService {
@@ -21,6 +25,7 @@ public class PlayerService {
     private final PlayerMapper playerMapper;
     private final ApplicationEventPublisher eventPublisher;
 
+    /** Registers a new player. Throws DuplicateResourceException if device ID already exists. */
     @Transactional
     public PlayerResponse registerPlayer(CreatePlayerRequest request) {
         try {
@@ -35,6 +40,7 @@ public class PlayerService {
         }
     }
 
+    /** Fetches a player by their internal ID. */
     @Transactional(readOnly = true)
     public PlayerResponse getPlayerById(Long id) {
         Player player = playerRepository.findById(id)
@@ -42,6 +48,7 @@ public class PlayerService {
         return playerMapper.toResponse(player);
     }
 
+    /** Partial update — only non-null fields are applied. */
     @Transactional
     public PlayerResponse updatePlayer(Long id, UpdatePlayerRequest request) {
         Player player = playerRepository.findById(id)
@@ -61,6 +68,7 @@ public class PlayerService {
         return playerMapper.toResponse(updatedPlayer);
     }
 
+    /** Fetches a player by their unique device ID. Used for client-side lookups. */
     @Transactional(readOnly = true)
     public PlayerResponse getPlayerByDeviceId(String deviceId) {
         Player player = playerRepository.findByDeviceId(deviceId)

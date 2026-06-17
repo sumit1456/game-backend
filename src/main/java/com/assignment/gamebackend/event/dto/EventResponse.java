@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Data
 @Builder
@@ -15,5 +16,5 @@ public class EventResponse {
     private String name;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
-    private String rewardDescription;
+    private Map<String, Object> configuration;
 }

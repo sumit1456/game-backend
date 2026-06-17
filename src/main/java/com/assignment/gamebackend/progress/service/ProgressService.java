@@ -23,7 +23,10 @@ public class ProgressService {
     private final ProgressRepository progressRepository;
     private final PlayerRepository playerRepository;
 
-    /** Event listener — initializes progress with default values on player registration. */
+    /**
+     * Event listener — initializes progress with default values on player
+     * registration.
+     */
     @EventListener
     @Transactional
     public void handlePlayerRegistered(Player player) {
@@ -47,35 +50,22 @@ public class ProgressService {
         return mapToResponse(progress);
     }
 
-    /** Creates or updates progress. Race-condition safe via DB constraint + catch pattern. */
     @Transactional
     public ProgressResponse saveProgress(Long playerId, SaveProgressRequest request) {
         Player player = playerRepository.findById(playerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Player not found with ID: " + playerId));
 
-        PlayerProgress progress;
-        try {
-            progress = PlayerProgress.builder()
-                    .player(player)
-                    .level(request.getLevel())
-                    .rank(request.getRank())
-                    .gold(request.getGold())
-                    .cash(request.getCash())
-                    .gems(request.getGems())
-                    .rewardsCollected(request.getRewardsCollected())
-                    .build();
-            progress = progressRepository.saveAndFlush(progress);
-        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
-            progress = progressRepository.findByPlayerId(playerId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Progress not found for player ID: " + playerId));
-            progress.setLevel(request.getLevel());
-            progress.setRank(request.getRank());
-            progress.setGold(request.getGold());
-            progress.setCash(request.getCash());
-            progress.setGems(request.getGems());
-            progress.setRewardsCollected(request.getRewardsCollected());
-            progress = progressRepository.save(progress);
-        }
+        PlayerProgress progress = progressRepository.findByPlayerId(playerId)
+                .orElseGet(() -> PlayerProgress.builder().player(player).build());
+
+        progress.setLevel(request.getLevel());
+        progress.setRank(request.getRank());
+        progress.setGold(request.getGold());
+        progress.setCash(request.getCash());
+        progress.setGems(request.getGems());
+        progress.setRewardsCollected(request.getRewardsCollected());
+
+        progressRepository.save(progress);
 
         return mapToResponse(progress);
     }

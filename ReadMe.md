@@ -19,6 +19,7 @@ A RESTful backend service for managing players, progress, scores, leaderboards, 
 - PostgreSQL Driver
 - Flyway (DB migrations)
 - SpringDoc OpenAPI (Swagger UI)
+- Spring Dotenv (`.env` file support)
 - Lombok
 
 ## Setup
@@ -35,15 +36,15 @@ CREATE DATABASE game_backend;
 
 > **Note:** Flyway handles all schema creation and migrations automatically on application startup. Just create an empty database — no need to run SQL files manually.
 
-2. Configure connection in `src/main/resources/application.yaml`:
+2. Configure connection in `.env` at project root:
 
-```yaml
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/game_backend
-    username: postgres
-    password: your_password
+```env
+DB_URL=jdbc:postgresql://localhost:5432/game_backend
+DB_USERNAME=postgres
+DB_PASSWORD=your_password
 ```
+
+> The app uses `spring-dotenv` to auto-load the `.env` file. You can also set these as system environment variables instead.
 
 3. Run:
 
@@ -176,15 +177,22 @@ Output: `build/libs/game-backend-0.0.1-SNAPSHOT.jar`
 The JAR is standalone — no Gradle or source code needed to run it. Just need Java 21+ and PostgreSQL:
 
 ```bash
+# Set your DB credentials
+export DB_URL=jdbc:postgresql://localhost:5432/game_backend
+export DB_USERNAME=postgres
+export DB_PASSWORD=your_password
+
 java -jar game-backend-0.0.1-SNAPSHOT.jar
 ```
+
+Or create a `.env` file next to the JAR with the same variables — `spring-dotenv` will auto-load it.
 
 ## Project Structure
 
 ```
 src/main/java/com/assignment/gamebackend/
 ├── common/
-│   ├── config/        — OpenAPI/Swagger config
+│   ├── config/        — OpenAPI/Swagger config, Jackson config
 │   ├── exception/     — Global exception handler
 │   └── response/      — Generic API response wrapper
 ├── player/            — Player registration & profile

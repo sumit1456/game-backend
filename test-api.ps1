@@ -108,8 +108,26 @@ Invoke-RestMethod -Uri "$BASE_URL/api/events/active" | ConvertTo-Json -Depth 5
 
 Write-Host ""
 
-# 13. Validation test (expect 400)
-Write-Host "13. Validation test - missing fields (expect 400)..." -ForegroundColor Yellow
+# 13. Update event
+Write-Host "13. Updating event..." -ForegroundColor Yellow
+Invoke-RestMethod -Uri "$BASE_URL/api/events/1" -Method PUT -ContentType "application/json" `
+  -Body '{
+    "name": "Updated Tournament",
+    "startTime": "2026-06-17T00:00:00",
+    "endTime": "2026-07-15T23:59:59",
+    "configuration": {
+      "rewardCoins": 2000,
+      "rewardGems": 100,
+      "minLevel": 10,
+      "eventType": "TOURNAMENT",
+      "rewardDescription": "Updated event rewards"
+    }
+  }' | ConvertTo-Json -Depth 5
+
+Write-Host ""
+
+# 14. Validation test (expect 400)
+Write-Host "14. Validation test - missing fields (expect 400)..." -ForegroundColor Yellow
 try {
     Invoke-RestMethod -Uri "$BASE_URL/api/players" -Method POST -ContentType "application/json" `
       -Body '{"username":"","deviceId":"","platform":"ANDROID"}'

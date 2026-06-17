@@ -23,7 +23,11 @@ A RESTful backend service for managing players, progress, scores, leaderboards, 
 
 ## Setup
 
-### 1. Create Database
+### Method 1: Manual Setup
+
+**Prerequisites:** Java 21+, PostgreSQL 17+
+
+1. Create the database:
 
 ```sql
 CREATE DATABASE game_backend;
@@ -31,9 +35,7 @@ CREATE DATABASE game_backend;
 
 > **Note:** Flyway handles all schema creation and migrations automatically on application startup. Just create an empty database — no need to run SQL files manually.
 
-### 2. Configure Connection
-
-Edit `src/main/resources/application.yaml`:
+2. Configure connection in `src/main/resources/application.yaml`:
 
 ```yaml
 spring:
@@ -43,13 +45,37 @@ spring:
     password: your_password
 ```
 
-### 3. Run the Application
+3. Run:
 
 ```bash
 ./gradlew bootRun
 ```
 
-### 4. Access Swagger UI
+### Method 2: Docker Setup (Recommended)
+
+**Prerequisites:** Docker, Docker Compose
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/sumit1456/game-backend.git
+cd game-backend
+```
+
+2. Start everything:
+
+```bash
+docker compose up --build
+```
+
+This automatically:
+- Pulls PostgreSQL 17
+- Creates the `game_backend` database
+- Builds the JAR with Java 21
+- Runs the application on port 8080
+- Flyway creates schema + seed data
+
+### Access Swagger UI
 
 Open browser: http://localhost:8080/swagger-ui.html
 
@@ -91,6 +117,41 @@ Open browser: http://localhost:8080/swagger-ui.html
 | PUT | `/api/events/{id}` | Update an event |
 | GET | `/api/events/active` | Get currently active events |
 
+## Testing the JAR
+
+### Option 1: Swagger UI (Built-in)
+
+Once the app is running, open: http://localhost:8080/swagger-ui.html
+
+- All endpoints are documented with pre-filled example values
+- Click "Try it out" → edit values → Execute
+- No additional tools needed
+
+### Option 2: Postman (Industry Standard)
+
+1. Import the API collection manually or from Swagger:
+   - Open Swagger UI → click the `API` top-right link → download OpenAPI JSON
+   - Postman → Import → paste the JSON URL
+2. All endpoints with examples are auto-imported
+3. Save as a collection for repeatable testing
+
+### Option 3: cURL
+
+```bash
+# Register a player
+curl -X POST http://localhost:8080/api/players \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alice","deviceId":"dev-001","platform":"ANDROID","country":"India"}'
+
+# Submit a score
+curl -X POST http://localhost:8080/api/scores \
+  -H "Content-Type: application/json" \
+  -d '{"playerId":1,"gameId":1,"score":9500}'
+
+# Get leaderboard
+curl http://localhost:8080/api/leaderboards/games/1?topX=5
+```
+
 ## Database Schema
 
 - **players** — Player profiles (device ID, platform, country)
@@ -104,7 +165,7 @@ Open browser: http://localhost:8080/swagger-ui.html
 ./gradlew test
 ```
 
-## Building the JAR
+## Building & Sharing the JAR
 
 ```bash
 ./gradlew bootJar
@@ -112,8 +173,10 @@ Open browser: http://localhost:8080/swagger-ui.html
 
 Output: `build/libs/game-backend-0.0.1-SNAPSHOT.jar`
 
+The JAR is standalone — no Gradle or source code needed to run it. Just need Java 21+ and PostgreSQL:
+
 ```bash
-java -jar build/libs/game-backend-0.0.1-SNAPSHOT.jar
+java -jar game-backend-0.0.1-SNAPSHOT.jar
 ```
 
 ## Project Structure

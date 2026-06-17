@@ -1,6 +1,6 @@
 CREATE TABLE players (
     id BIGSERIAL PRIMARY KEY,
-    username VARCHAR(100) NOT NULL,
+    username VARCHAR(100) NOT NULL UNIQUE,
     device_id VARCHAR(255) NOT NULL UNIQUE,
     platform VARCHAR(20) NOT NULL,
     country VARCHAR(100),
@@ -37,7 +37,7 @@ CREATE TABLE scores (
 
 CREATE TABLE events (
     id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL UNIQUE,
     start_time TIMESTAMP NOT NULL,
     end_time TIMESTAMP NOT NULL,
     configuration jsonb

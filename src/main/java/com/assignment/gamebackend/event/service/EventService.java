@@ -1,5 +1,6 @@
 package com.assignment.gamebackend.event.service;
 
+import com.assignment.gamebackend.common.exception.DuplicateResourceException;
 import com.assignment.gamebackend.common.exception.ResourceNotFoundException;
 import com.assignment.gamebackend.event.dto.CreateEventRequest;
 import com.assignment.gamebackend.event.dto.EventResponse;
@@ -24,14 +25,18 @@ public class EventService {
     /** Schedules a new event. startTime must be before endTime. */
     @Transactional
     public EventResponse createEvent(CreateEventRequest request) {
-        Event event = Event.builder()
-                .name(request.getName())
-                .startTime(request.getStartTime())
-                .endTime(request.getEndTime())
-                .configuration(request.getConfiguration())
-                .build();
-        Event saved = eventRepository.save(event);
-        return mapToResponse(saved);
+        try {
+            Event event = Event.builder()
+                    .name(request.getName())
+                    .startTime(request.getStartTime())
+                    .endTime(request.getEndTime())
+                    .configuration(request.getConfiguration())
+                    .build();
+            Event saved = eventRepository.save(event);
+            return mapToResponse(saved);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new DuplicateResourceException("Event with name '" + request.getName() + "' already exists");
+        }
     }
 
     /** Updates an existing event's details. */

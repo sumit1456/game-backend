@@ -34,7 +34,7 @@ A RESTful backend service for managing players, progress, scores, leaderboards, 
 CREATE DATABASE game_backend;
 ```
 
-> **Note:** Flyway handles all schema creation and migrations automatically on application startup. Just create an empty database — no need to run SQL files manually.
+> **Note:** Flyway handles all schema creation.
 
 2. Configure connection in `.env` at project root:
 
@@ -66,7 +66,7 @@ cd game-backend
 2. Start everything:
 
 ```bash
-docker compose up --build
+docker compose up -d
 ```
 
 This automatically:
